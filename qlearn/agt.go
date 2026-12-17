@@ -31,7 +31,8 @@ func NewAgent() *Agent {
 	}
 }
 
-func (e *Agent) Learn(s int, act int, rwd float64, next_s int, keyTools party.KeyTools, encryptedQtable []*rlwe.Ciphertext) {
+// UpdateQ は平文のQ値を更新し，新しいQ値を返す
+func (e *Agent) UpdateQ(s int, act int, rwd float64, next_s int) float64 {
 	e.checkAndAddObservation(s)
 	e.checkAndAddObservation(next_s)
 
@@ -40,7 +41,11 @@ func (e *Agent) Learn(s int, act int, rwd float64, next_s int, keyTools party.Ke
 
 	e.Q[s][act] = (1-e.Alpha)*e.Q[s][act] + e.Alpha*target
 
-	Qnew := e.Q[s][act]
+	return e.Q[s][act]
+}
+
+func (e *Agent) Learn(s int, act int, rwd float64, next_s int, keyTools party.KeyTools, encryptedQtable []*rlwe.Ciphertext) {
+	Qnew := e.UpdateQ(s, act, rwd, next_s)
 	v_t := make([]float64, e.LenQ) // マジックナンバー とりあえずUCIのデータセットの血糖値は最大で501
 	w_t := make([]float64, e.Nact)
 	v_t[s] = 1
